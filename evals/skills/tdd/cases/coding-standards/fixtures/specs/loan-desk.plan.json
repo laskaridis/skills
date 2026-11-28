@@ -1,0 +1,46 @@
+{
+  "specification_document": "specs/loan-desk.spec.md",
+  "design_document": "specs/loan-desk.design.md",
+  "context_documents": [
+    {
+      "path": "ARCHITECTURE.md",
+      "purpose": "Sets the language, test runner, layout and runtime boundaries the implementation must follow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "objective": "Librarians can check out and renew copies at the loan desk by the lending rules, and get the overdue fine for a loan returned on a given day.",
+      "status": "pending",
+      "stories_enabled": [
+        "US-001",
+        "US-002",
+        "US-003"
+      ],
+      "acceptance_criteria_addressed": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007",
+        "AC-008",
+        "AC-009",
+        "AC-010",
+        "AC-011"
+      ],
+      "completion_criteria": [
+        "Automated tests exercise checkout, renewal and the overdue fine through the loan desk's public interface, with the day of each operation supplied by the test.",
+        "Tests distinguish a refused checkout or renewal from renewing a copy that is not on loan.",
+        "Tests cover both sides of each limit: borrowing limits per tier, the renewal count, the due date and the fine cap.",
+        "`node --test \"test/**/*.test.ts\"` passes."
+      ],
+      "constraints": [
+        "Do not read the system clock; the caller supplies the day of every operation.",
+        "Keep loan storage behind an interface owned by the loan desk; do not add a database or file persistence."
+      ],
+      "dependencies": []
+    }
+  ]
+}

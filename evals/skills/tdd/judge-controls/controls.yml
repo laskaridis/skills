@@ -1,0 +1,37 @@
+version: 1
+controls:
+  meets-coding-standards:
+    case: coding-standards
+    description: >-
+      Small library loan desk that follows every coding standard: domain names,
+      get/find/build prefixes, factory methods, named constants, guard clauses,
+      why-only comments and a minimal public surface.
+    default: pass
+  fails-coding-standards:
+    case: coding-standards
+    description: >-
+      Same loan desk, working and tested, but breaks every coding standard:
+      generic and abbreviated names, misused prefixes, restating comments,
+      if/else ladders, magic numbers, suppressions, duplication, speculative
+      options and exported internals.
+    default: fail
+  meets-test-scenario-standards:
+    case: test-scenarios
+    description: >-
+      Gift card top-ups with the scenario list written before any code: one
+      vertical, single-behaviour scenario per rule through the public ledger,
+      traced to every AC, covering both sides of the cap, zero, fractions, a
+      missing card and failing storage, in glossary terms. Names the two
+      existing tests the new rules break and keeps the rest as regression
+      guards.
+    default: pass
+  fails-test-scenario-standards:
+    case: test-scenarios
+    description: >-
+      Working top-up, but scenarios derived after the code: AC-001/003/007/008/009
+      uncovered, an out-of-scope history scenario, no cap boundaries, tests of
+      call order and an exported private helper, one scenario bundling three
+      rules, a setBalance seam added to the storage interface, "reload",
+      "deposit", "limit" and "funds" for glossary terms, and existing tests
+      reported unchanged.
+    default: fail

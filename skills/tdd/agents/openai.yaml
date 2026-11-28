@@ -1,4 +1,4 @@
 interface:
-  display_name: "TDD"
+  display_name: "Test-Driven Development"
   short_description: "Guide coding agents through test-driven development"
-  default_prompt: "Use $tdd to implement this change with a red-green-refactor loop."
+  default_prompt: "Use $tdd to implement this change using a TDD loop."

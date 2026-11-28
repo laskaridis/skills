@@ -11,5 +11,5 @@
     "types": ["node"]
   },
   "include": ["**/*.ts"],
-  "exclude": ["**/artifacts", "coverage", "node_modules"]
+  "exclude": ["**/artifacts", "**/fixtures", "coverage", "node_modules"]
 }

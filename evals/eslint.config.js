@@ -46,6 +46,8 @@ export default [
   {
     ignores: [
       '**/artifacts/**',
+      // Fixtures are eval inputs, some breaking these rules on purpose.
+      '**/fixtures/**',
       'coverage/**',
       'node_modules/**',
       '.pnpm-store/**',

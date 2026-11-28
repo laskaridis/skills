@@ -1,0 +1,44 @@
+{
+  "specification_document": "specs/gift-card-top-ups.spec.md",
+  "design_document": "specs/gift-card-top-ups.design.md",
+  "context_documents": [
+    {
+      "path": "ARCHITECTURE.md",
+      "purpose": "Sets the language, test runner, layout, storage and error conventions the implementation must follow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "objective": "Customer service can issue empty gift cards, top up existing cards, and is stopped from putting more than the balance cap on any card.",
+      "status": "pending",
+      "stories_enabled": [
+        "US-001",
+        "US-002"
+      ],
+      "acceptance_criteria_addressed": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007",
+        "AC-008",
+        "AC-009"
+      ],
+      "completion_criteria": [
+        "Automated tests exercise issuing, topping up and redeeming through the gift card ledger's public interface.",
+        "Tests cover both sides of the balance cap for issue and top-up.",
+        "Tests distinguish a cap breach from an invalid amount and from a missing card.",
+        "Existing tests are updated where the rules changed and kept where they still hold.",
+        "`node --test \"test/**/*.test.ts\"` passes."
+      ],
+      "constraints": [
+        "Keep the GiftCardStorage interface unchanged.",
+        "Do not change redemption rules."
+      ],
+      "dependencies": []
+    }
+  ]
+}
