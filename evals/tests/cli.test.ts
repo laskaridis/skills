@@ -317,7 +317,7 @@ test('orchestrator runs sorted cases and archives exact inputs without credentia
   await assert.rejects(fs.access(path.join(result!.directory, 'inputs')));
 });
 
-test('orchestrator compares baseline and single selection still calibrates all controls', async (t) => {
+test('orchestrator compares baseline and single selection calibrates only the selected case controls', async (t) => {
   // Given
   const { args, deps, suite } = await environment(t);
 
@@ -328,7 +328,7 @@ test('orchestrator compares baseline and single selection still calibrates all c
   );
   await put(suite, 'README.md', 'Suite');
   await put(suite, 'run.ts', '// entry');
-  await putControl(suite, 'z-last');
+  await putControl(suite, 'a-first');
 
   const baseline = await main(args, deps);
 
@@ -350,7 +350,7 @@ test('orchestrator compares baseline and single selection still calibrates all c
   assert.equal(result!.results.cases[0].checks.status, 'pass');
 
   assert.equal(result!.results.calibration!.status, 'pass');
-  assert.equal(result!.results.calibration!.controls![0].case, 'z-last');
+  assert.equal(result!.results.calibration!.controls![0].case, 'a-first');
 
   assert.deepEqual(result!.results.comparison!.excluded_cases, [
     'synthetic/z-last',

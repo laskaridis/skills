@@ -210,9 +210,20 @@ export async function runSuite({
   }
 
   if (options.calibrate && !cancelled()) {
-    results.calibration = await busy('calibration', () =>
-      calibrate(options, runtime, directory, cases, controls),
-    );
+    const selected =
+      controls && options.case
+        ? controls.filter((c) => c.caseId === options.case)
+        : controls;
+
+    results.calibration =
+      selected && options.case && selected.length === 0
+        ? {
+            status: 'unavailable',
+            reason: `No judge controls for case ${options.case}.`,
+          }
+        : await busy('calibration', () =>
+            calibrate(options, runtime, directory, cases, selected),
+          );
     printCalibration(results.calibration);
   }
 
