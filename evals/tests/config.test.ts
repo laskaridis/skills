@@ -1,5 +1,5 @@
 /**
- * Tests loading and validating the evals.yml execution config.
+ * Tests loading and validating the config.yml execution config.
  *
  * @module
  */
@@ -15,7 +15,7 @@ test('config maps every execution key to its run option', async (t) => {
   const root = await temporary(t);
   const file = await put(
     root,
-    'evals.yml',
+    'config.yml',
     [
       'execution:',
       '  agent: claude',
@@ -46,7 +46,7 @@ test('config sets nothing when an optional file is missing', async (t) => {
   const root = await temporary(t);
 
   // When
-  const config = loadExecutionConfig(path.join(root, 'evals.yml'), {
+  const config = loadExecutionConfig(path.join(root, 'config.yml'), {
     required: false,
   });
 
@@ -62,7 +62,7 @@ for (const [name, content] of [
   test(`config sets nothing for ${name}`, async (t) => {
     // Given
     const root = await temporary(t);
-    const file = await put(root, 'evals.yml', content);
+    const file = await put(root, 'config.yml', content);
 
     // When
     const config = loadExecutionConfig(file, { required: true });
@@ -78,22 +78,22 @@ test('config rejects a missing required file', async (t) => {
 
   // When
   const act = () =>
-    loadExecutionConfig(path.join(root, 'evals.yml'), { required: true });
+    loadExecutionConfig(path.join(root, 'config.yml'), { required: true });
 
   // Then
-  assert.throws(act, /Cannot read config file .*evals\.yml/);
+  assert.throws(act, /Cannot read config file .*config\.yml/);
 });
 
 test('config rejects invalid YAML', async (t) => {
   // Given
   const root = await temporary(t);
-  const file = await put(root, 'evals.yml', 'execution: [unclosed');
+  const file = await put(root, 'config.yml', 'execution: [unclosed');
 
   // When
   const act = () => loadExecutionConfig(file, { required: false });
 
   // Then
-  assert.throws(act, /Invalid YAML in .*evals\.yml/);
+  assert.throws(act, /Invalid YAML in .*config\.yml/);
 });
 
 for (const [name, content, error] of [
@@ -110,38 +110,38 @@ for (const [name, content, error] of [
   [
     'an unknown execution key',
     'execution:\n  model: x\n',
-    /Unknown key execution\.model in .*evals\.yml; use agent, agent_model/,
+    /Unknown key execution\.model in .*config\.yml; use agent, agent_model/,
   ],
   [
     'an inherited property name as key',
     'execution:\n  constructor: x\n',
-    /Unknown key execution\.constructor in .*evals\.yml/,
+    /Unknown key execution\.constructor in .*config\.yml/,
   ],
   [
     'another inherited property name as key',
     'execution:\n  toString: x\n',
-    /Unknown key execution\.toString in .*evals\.yml/,
+    /Unknown key execution\.toString in .*config\.yml/,
   ],
   [
     'a non-string value',
     'execution:\n  agent_model: 5\n',
-    /execution\.agent_model in .*evals\.yml must be a non-empty string/,
+    /execution\.agent_model in .*config\.yml must be a non-empty string/,
   ],
   [
     'an empty value',
     'execution:\n  judge_model: " "\n',
-    /execution\.judge_model in .*evals\.yml must be a non-empty string/,
+    /execution\.judge_model in .*config\.yml must be a non-empty string/,
   ],
   [
     'an unknown agent',
     'execution:\n  agent: other\n',
-    /Unknown execution\.agent in .*evals\.yml: other; use codex, claude/,
+    /Unknown execution\.agent in .*config\.yml: other; use codex, claude/,
   ],
 ] as [string, string, RegExp][]) {
   test(`config rejects ${name}`, async (t) => {
     // Given
     const root = await temporary(t);
-    const file = await put(root, 'evals.yml', content);
+    const file = await put(root, 'config.yml', content);
 
     // When
     const act = () => loadExecutionConfig(file, { required: false });

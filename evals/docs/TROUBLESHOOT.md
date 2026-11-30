@@ -2,7 +2,7 @@
 
 | Symptom                       | What to inspect or change                                                                                           |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `--model is required`         | Supply `--model` or `agent_model` in `evals.yml`; use `pnpm test` for offline tests.                                |
+| `--model is required`         | Supply `--model` or `agent_model` in a `config.yml`; use `pnpm test` for offline tests.                             |
 | Config file error             | Fix the reported file or `--config` path; see [Configuration file](../README.md#configuration-file).                |
 | `Codex CLI unavailable`       | Install `codex` and put it on `PATH`.                                                                               |
 | `Claude CLI unavailable`      | Install `claude` and put it on `PATH`.                                                                              |

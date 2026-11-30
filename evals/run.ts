@@ -9,7 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { createCase, loadCases } from './lib/cases.ts';
 import { calibrate } from './lib/calibration.ts';
 import { loadJudgeControls } from './lib/controls.ts';
-import { CONFIG_FILE, loadExecutionConfig } from './lib/config.ts';
+import {
+  CONFIG_FILE,
+  loadExecutionConfig,
+  type ExecutionConfig,
+} from './lib/config.ts';
 import { loadDeterministicChecksFor } from './lib/checks.ts';
 import type { AgentName } from './lib/agents.ts';
 import { AGENT_NAMES, DEFAULT_AGENT, getAgent } from './lib/agents.ts';
@@ -49,9 +53,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.dirname(HERE);
 
 /**
- * Parses CLI arguments into run options. Execution settings take the CLI flag
- * first, then the config file (`--config PATH`, else `<evalRoot>/evals.yml`
- * when present), then the built-in default.
+ * Parses CLI arguments into run options. Each execution setting comes from
+ * the most specific source that sets it: CLI flag, `--config FILE`,
+ * `<evalRoot>/skills/<skill>/config.yml`, `<evalRoot>/config.yml`, then the
+ * built-in default.
  * @param argv Arguments after the script name: the skill name, then flags.
  * @param evalRoot The evals directory holding the default config file.
  * @throws When arguments or the config file are invalid, or no model is set.
@@ -155,10 +160,11 @@ export function argumentsFor(argv: string[], evalRoot = HERE): RunOptions {
   }
 
   // Loaded before --create so an invalid or missing config fails early.
-  const configFile = options.config ?? path.join(evalRoot, CONFIG_FILE);
-  const config = loadExecutionConfig(configFile, {
-    required: Boolean(options.config),
-  });
+  const { config, skillSource } = _loadConfig(
+    evalRoot,
+    options.skillName,
+    options.config,
+  );
 
   if (options.create) {
     if (!options.case) {
@@ -173,7 +179,7 @@ export function argumentsFor(argv: string[], evalRoot = HERE): RunOptions {
 
   if (!model) {
     throw new Error(
-      `--model is required (or execution.agent_model in ${options.config ?? CONFIG_FILE}); use --help`,
+      '--model is required (or execution.agent_model in a config file); use --help',
     );
   }
 
@@ -187,12 +193,15 @@ export function argumentsFor(argv: string[], evalRoot = HERE): RunOptions {
   } else if (options.skill) {
     options.skill = path.resolve(options.skill);
   } else if (config.skill) {
-    // skill_dir applies to every suite; guard against installing the wrong skill.
+    // The root config applies to every suite; guard against installing the wrong skill.
     const name = path.basename(config.skill);
 
-    if (name !== options.skillName) {
+    if (
+      skillSource === path.join(evalRoot, CONFIG_FILE) &&
+      name !== options.skillName
+    ) {
       throw new Error(
-        `execution.skill_dir in ${configFile} points to '${name}' but the suite is '${options.skillName}'; use --skill or --no-skill`,
+        `execution.skill_dir in ${skillSource} points to '${name}' but the suite is '${options.skillName}'; use --skill or --no-skill`,
       );
     }
 
@@ -382,6 +391,36 @@ export async function main(
     process.removeListener('SIGTERM', onInterrupt);
     await fs.rm(runtime, { recursive: true, force: true });
   }
+}
+
+/**
+ * Merges config layers per key, least to most specific: the evals root file,
+ * the suite file, then the --config file (which must exist).
+ * @returns The merged settings and the file that supplied skill_dir.
+ */
+function _loadConfig(evalRoot: string, skillName: string, explicit?: string) {
+  const layers = [
+    { file: path.join(evalRoot, CONFIG_FILE), required: false },
+    {
+      file: path.join(evalRoot, 'skills', skillName, CONFIG_FILE),
+      required: false,
+    },
+    ...(explicit ? [{ file: explicit, required: true }] : []),
+  ];
+  let config: ExecutionConfig = {};
+  let skillSource = '';
+
+  for (const { file, required } of layers) {
+    const layer = loadExecutionConfig(file, { required });
+
+    if (layer.skill) {
+      skillSource = file;
+    }
+
+    config = { ...config, ...layer };
+  }
+
+  return { config, skillSource };
 }
 
 if (

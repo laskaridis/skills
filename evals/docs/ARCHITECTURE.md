@@ -98,7 +98,7 @@ flowchart TD
 ## Execution flow
 
 ```
-CLI args + evals.yml   flag > config file > default; see config.ts
+CLI args + config.yml  flag > --config > suite config.yml > root config.yml > default
   │
   ▼
  [1] Preflight          see preflight.ts
@@ -143,6 +143,7 @@ A suite is named after the skill it evaluates (example `evals/skills/plan/` for 
 ```
 evals/skills/<skill>/
   README.md              Optional: Human guide to the suite.
+  config.yml             Optional: Execution settings for this suite (see README).
   cases/<id>/            Required: At least one case.
     prompt.md            Required: The user request sent to the skill.
     expected.md          Required: Requirements the quality judge grades.

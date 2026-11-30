@@ -1,5 +1,5 @@
 /**
- * Owns the project's evals.yml run configuration.
+ * Owns the config.yml run configuration files.
  *
  * Responsibilities:
  * - read and validate the optional config file
@@ -27,8 +27,8 @@ export interface ExecutionConfig {
   skill?: string;
 }
 
-/** File name of the default config file, looked up in the evals root. */
-export const CONFIG_FILE = 'evals.yml';
+/** File name of the optional config files in the evals root and each suite. */
+export const CONFIG_FILE = 'config.yml';
 
 /**
  * Reads the execution settings of a config file. `skill_dir` is resolved
