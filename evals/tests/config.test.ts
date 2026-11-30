@@ -1,3 +1,9 @@
+/**
+ * Tests loading and validating the evals.yml execution config.
+ *
+ * @module
+ */
+
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -105,6 +111,16 @@ for (const [name, content, error] of [
     'an unknown execution key',
     'execution:\n  model: x\n',
     /Unknown key execution\.model in .*evals\.yml; use agent, agent_model/,
+  ],
+  [
+    'an inherited property name as key',
+    'execution:\n  constructor: x\n',
+    /Unknown key execution\.constructor in .*evals\.yml/,
+  ],
+  [
+    'another inherited property name as key',
+    'execution:\n  toString: x\n',
+    /Unknown key execution\.toString in .*evals\.yml/,
   ],
   [
     'a non-string value',

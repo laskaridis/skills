@@ -61,7 +61,7 @@ export function loadExecutionConfig(
   const config: ExecutionConfig = {};
 
   for (const [key, value] of Object.entries(document.execution)) {
-    const name = OPTION_NAMES[key];
+    const name = Object.hasOwn(OPTION_NAMES, key) ? OPTION_NAMES[key] : null;
 
     if (!name) {
       throw new Error(

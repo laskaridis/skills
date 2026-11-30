@@ -20,28 +20,34 @@ import {
 } from './helpers.ts';
 import { readJSON } from '../lib/utils.ts';
 
-test('arguments resolve defaults and all supported overrides', () => {
+test('arguments resolve defaults and all supported overrides', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const a = argumentsFor(['plan', '--model', 'agent']);
-  const b = argumentsFor([
-    'plan',
-    '--model',
-    'a',
-    '--judge-model',
-    'b',
-    '--reasoning',
-    'low',
-    '--judge-reasoning',
-    'medium',
-    '--skill',
-    'candidate',
-    '--compare',
-    'baseline.json',
-    '--case',
-    'complete',
-    '--calibrate',
-  ]);
-  const help = argumentsFor(['--help']);
+  const a = argumentsFor(['plan', '--model', 'agent'], root);
+  const b = argumentsFor(
+    [
+      'plan',
+      '--model',
+      'a',
+      '--judge-model',
+      'b',
+      '--reasoning',
+      'low',
+      '--judge-reasoning',
+      'medium',
+      '--skill',
+      'candidate',
+      '--compare',
+      'baseline.json',
+      '--case',
+      'complete',
+      '--calibrate',
+    ],
+    root,
+  );
+  const help = argumentsFor(['--help'], root);
 
   // Then
   assert.equal(a.judgeModel, 'agent');
@@ -58,9 +64,15 @@ test('arguments resolve defaults and all supported overrides', () => {
   assert.equal(help.help, true);
 });
 
-test('no-skill flag selects a suite without resolving a skill directory', () => {
+test('no-skill flag selects a suite without resolving a skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--model', 'agent', '--no-skill']);
+  const options = argumentsFor(
+    ['plan', '--model', 'agent', '--no-skill'],
+    root,
+  );
 
   // Then
   assert.equal(options.noSkill, true);
@@ -68,26 +80,31 @@ test('no-skill flag selects a suite without resolving a skill directory', () => 
   assert.equal(options.skill, '');
 });
 
-test('no-skill flag cannot be combined with a skill directory', () => {
+test('no-skill flag cannot be combined with a skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
   const act = () =>
-    argumentsFor([
-      'plan',
-      '--model',
-      'a',
-      '--no-skill',
-      '--skill',
-      'candidate',
-    ]);
+    argumentsFor(
+      ['plan', '--model', 'a', '--no-skill', '--skill', 'candidate'],
+      root,
+    );
 
   // Then
   assert.throws(act, /--no-skill and --skill are mutually exclusive/);
 });
 
-test('no-checks flag skips the suite checks and keeps the skill', () => {
+test('no-checks flag skips the suite checks and keeps the skill', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--model', 'agent', '--no-checks']);
-  const defaults = argumentsFor(['plan', '--model', 'agent']);
+  const options = argumentsFor(
+    ['plan', '--model', 'agent', '--no-checks'],
+    root,
+  );
+  const defaults = argumentsFor(['plan', '--model', 'agent'], root);
 
   // Then
   assert.equal(options.noChecks, true);
@@ -96,10 +113,13 @@ test('no-checks flag skips the suite checks and keeps the skill', () => {
   assert.ok(!defaults.noChecks);
 });
 
-test('create flag needs a case but no model', () => {
+test('create flag needs a case but no model', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--case', 'x', '--create']);
-  const act = () => argumentsFor(['plan', '--create']);
+  const options = argumentsFor(['plan', '--case', 'x', '--create'], root);
+  const act = () => argumentsFor(['plan', '--create'], root);
 
   // Then
   assert.equal(options.create, true);
@@ -361,9 +381,12 @@ for (const args of [
   ['--self-test'],
   ['plan', '--self-test'],
 ]) {
-  test(`arguments reject ${args.join(' ') || 'empty'}`, () => {
+  test(`arguments reject ${args.join(' ') || 'empty'}`, async (t) => {
+    // Given
+    const root = await temporary(t);
+
     // When
-    const act = () => argumentsFor(args);
+    const act = () => argumentsFor(args, root);
 
     // Then
     assert.throws(act);
