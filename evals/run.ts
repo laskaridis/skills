@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createCase, loadCases } from './lib/cases.ts';
 import { calibrate } from './lib/calibration.ts';
 import { loadJudgeControls } from './lib/controls.ts';
+import { CONFIG_FILE, loadExecutionConfig } from './lib/config.ts';
 import { loadDeterministicChecksFor } from './lib/checks.ts';
 import type { AgentName } from './lib/agents.ts';
 import { AGENT_NAMES, DEFAULT_AGENT, getAgent } from './lib/agents.ts';
@@ -39,14 +40,24 @@ export interface RunOptions
   extends CaseOptions, PreflightOptions, ResultsOptions {
   create?: boolean;
   help?: boolean;
+  /** Config file given by --config; absolute once resolved. */
+  config?: string;
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const REPO = path.dirname(HERE);
 
-export function argumentsFor(argv: string[]): RunOptions {
-  const options = { reasoning: 'high', calibrate: false } as RunOptions;
+/**
+ * Parses CLI arguments into run options. Execution settings take the CLI flag
+ * first, then the config file (`--config PATH`, else `<evalRoot>/evals.yml`
+ * when present), then the built-in default.
+ * @param argv Arguments after the script name: the skill name, then flags.
+ * @param evalRoot The evals directory holding the default config file.
+ * @throws When arguments or the config file are invalid, or no model is set.
+ */
+export function argumentsFor(argv: string[], evalRoot = HERE): RunOptions {
+  const options = { calibrate: false } as RunOptions;
   const names: Record<
     string,
     | 'skill'
@@ -56,6 +67,7 @@ export function argumentsFor(argv: string[]): RunOptions {
     | 'judgeReasoning'
     | 'compare'
     | 'case'
+    | 'config'
   > = {
     '--skill': 'skill',
     '--model': 'model',
@@ -64,6 +76,7 @@ export function argumentsFor(argv: string[]): RunOptions {
     '--judge-reasoning': 'judgeReasoning',
     '--compare': 'compare',
     '--case': 'case',
+    '--config': 'config',
   };
 
   if (argv[0] && !argv[0].startsWith('--')) {
@@ -137,6 +150,16 @@ export function argumentsFor(argv: string[]): RunOptions {
     throw new Error('--no-skill and --skill are mutually exclusive');
   }
 
+  if (options.config) {
+    options.config = path.resolve(options.config);
+  }
+
+  // Loaded before --create so an invalid or missing config fails early.
+  const configFile = options.config ?? path.join(evalRoot, CONFIG_FILE);
+  const config = loadExecutionConfig(configFile, {
+    required: Boolean(options.config),
+  });
+
   if (options.create) {
     if (!options.case) {
       throw new Error('--create requires --case');
@@ -145,21 +168,37 @@ export function argumentsFor(argv: string[]): RunOptions {
     return options;
   }
 
-  options.agent ??= DEFAULT_AGENT;
+  options.agent ??= config.agent ?? DEFAULT_AGENT;
+  const model = options.model ?? config.model;
 
-  if (!options.model) {
-    throw new Error('--model is required; use --help');
+  if (!model) {
+    throw new Error(
+      `--model is required (or execution.agent_model in ${options.config ?? CONFIG_FILE}); use --help`,
+    );
   }
 
-  options.judgeModel ??= options.model;
-  options.judgeReasoning ??= options.reasoning;
+  options.model = model;
+  options.reasoning ??= config.reasoning ?? 'high';
+  options.judgeModel ??= config.judgeModel ?? options.model;
+  options.judgeReasoning ??= config.judgeReasoning ?? options.reasoning;
 
   if (options.noSkill) {
     options.skill = '';
+  } else if (options.skill) {
+    options.skill = path.resolve(options.skill);
+  } else if (config.skill) {
+    // skill_dir applies to every suite; guard against installing the wrong skill.
+    const name = path.basename(config.skill);
+
+    if (name !== options.skillName) {
+      throw new Error(
+        `execution.skill_dir in ${configFile} points to '${name}' but the suite is '${options.skillName}'; use --skill or --no-skill`,
+      );
+    }
+
+    options.skill = config.skill;
   } else {
-    options.skill = options.skill
-      ? path.resolve(options.skill)
-      : path.join(REPO, 'skills', options.skillName);
+    options.skill = path.join(REPO, 'skills', options.skillName);
   }
 
   if (options.compare) {
@@ -238,11 +277,11 @@ export async function main(
     transport,
   }: { evalRoot?: string; transport?: Transport } = {},
 ) {
-  const options = argumentsFor(argv);
+  const options = argumentsFor(argv, evalRoot);
 
   if (options.help) {
     console.log(
-      'pnpm eval SKILL --model MODEL [--agent codex|claude] [--skill DIR | --no-skill] [--no-checks] [--case CASE_ID] [--judge-model MODEL] [--reasoning high] [--judge-reasoning high] [--compare RESULTS.json] [--calibrate]\n       pnpm eval SKILL --case CASE_ID --create',
+      'pnpm eval SKILL [--model MODEL] [--config FILE] [--agent codex|claude] [--skill DIR | --no-skill] [--no-checks] [--case CASE_ID] [--judge-model MODEL] [--reasoning high] [--judge-reasoning high] [--compare RESULTS.json] [--calibrate]\n       pnpm eval SKILL --case CASE_ID --create',
     );
     return;
   }

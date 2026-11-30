@@ -62,7 +62,7 @@ TypeScript through Node's native type stripping, so there is no build step.
 | Option                     | What it does                                                                                                                                                   |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--agent AGENT`            | Agent CLI: `codex` or `claude`. Defaults to `codex`. Judge uses the same CLI.                                                                                  |
-| `--model MODEL`            | Agent model. Required for live runs.                                                                                                                           |
+| `--model MODEL`            | Agent model. Required for live runs unless set in the [config file](#configuration-file).                                                                      |
 | `--case CASE_ID`           | Run one case instead of all.                                                                                                                                   |
 | `--skill DIR`              | Load the skill from `DIR` (must contain `SKILL.md`) instead of `skills/<skill>`.                                                                               |
 | `--no-skill`               | Baseline run: the skill is neither installed nor invoked. `<skill>` still selects the suite. Cannot be combined with `--skill`.                                |
@@ -73,7 +73,34 @@ TypeScript through Node's native type stripping, so there is no build step.
 | `--compare FILE`           | Compare against an earlier `results.json`. Still runs agent and judge.                                                                                         |
 | `--calibrate`              | Also judge the prepared controls in the suite, only those of `--case` when given (see [controls](docs/ADD_CASES.md#check-the-judge-with-controls)).            |
 | `--create`                 | With `--case`, scaffold `skills/<skill>/cases/<CASE_ID>/` (prompt, checklist, fixtures). Fails if the skill is missing or the case exists; needs no model.     |
+| `--config FILE`            | Read execution settings from `FILE` instead of `evals/evals.yml` (see [Configuration file](#configuration-file)).                                              |
 | `--help`                   | Print syntax.                                                                                                                                                  |
+
+### Configuration file
+
+Put execution settings you repeat in `evals/evals.yml` (or pass `--config FILE`)
+instead of on the command line. All keys are optional:
+
+```yaml
+execution:
+  agent: claude # --agent
+  agent_model: claude-sonnet-5-5 # --model
+  agent_reasoning: high # --reasoning
+  judge_model: claude-opus-5-5 # --judge-model
+  judge_reasoning: high # --judge-reasoning
+  skill_dir: ../../candidates/plan # --skill
+```
+
+A CLI flag overrides the file, and the file overrides the built-in default.
+`skill_dir` is relative to the config file and its folder name must match the
+suite name, so it fits only runs of that suite; otherwise use `--skill` or
+`--no-skill` (which ignores `skill_dir`). An empty file or `execution` sets
+nothing. A missing `evals.yml` is fine; a missing `--config` file, unknown keys
+and empty values are errors.
+
+Relative `--config`, `--skill` and `--compare` paths resolve against the
+current directory, which is `evals/` under `pnpm eval` (pnpm runs scripts in the
+package directory).
 
 Each agent or judge invocation has a fixed ten-minute timeout with no override;
 a whole suite can take longer.
