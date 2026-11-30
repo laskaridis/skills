@@ -71,7 +71,7 @@ TypeScript through Node's native type stripping, so there is no build step.
 | `--reasoning EFFORT`       | Agent reasoning effort. Defaults to `high`; use a value your model supports.                                                                                   |
 | `--judge-reasoning EFFORT` | Judge reasoning effort. Defaults to the agent's.                                                                                                               |
 | `--compare FILE`           | Compare against an earlier `results.json`. Still runs agent and judge.                                                                                         |
-| `--calibrate`              | Also judge every prepared control in the suite (see [controls](docs/ADD_CASES.md#check-the-judge-with-controls)).                                              |
+| `--calibrate`              | Also judge the prepared controls in the suite, only those of `--case` when given (see [controls](docs/ADD_CASES.md#check-the-judge-with-controls)).            |
 | `--create`                 | With `--case`, scaffold `skills/<skill>/cases/<CASE_ID>/` (prompt, checklist, fixtures). Fails if the skill is missing or the case exists; needs no model.     |
 | `--help`                   | Print syntax.                                                                                                                                                  |
 

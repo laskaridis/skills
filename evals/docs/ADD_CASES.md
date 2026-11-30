@@ -153,9 +153,10 @@ judge itself:
 pnpm eval plan --model YOUR_MODEL --calibrate
 ```
 
-This also runs the agent cases. All suite controls run even with `--case`, using
-the judge model without an agent, so it adds model calls and usage. A suite
-without controls reports calibration as `unavailable`.
+This also runs the agent cases. All suite controls run, or with `--case` only
+the controls declared for that case, using the judge model without an agent, so
+it adds model calls and usage. A suite without controls, or a selected case
+without controls, reports calibration as `unavailable`.
 
 Declare controls in `evals/skills/<skill>/judge-controls/`. The folder layout is
 the fixture specification:

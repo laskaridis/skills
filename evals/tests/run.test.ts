@@ -116,3 +116,59 @@ test('runSuite calibrates after the cases unless the run was cancelled', async (
   assert.equal(run.results.calibration?.status, 'pass');
   assert.equal(run.results.calibration?.controls?.[0].case, 'basic');
 });
+
+function _control(id: string, caseId: string): Control {
+  return {
+    id,
+    caseId,
+    generatedFiles: {},
+    finalResponse: 'Done',
+    expected: { accurate: 'pass' },
+  };
+}
+
+test('runSuite calibrates only the controls of the selected case', async (t) => {
+  // Given
+  const run = await suiteRun(t, {}, { calibrate: true, case: 'second' });
+
+  // When
+  await run.start(run.cases, [
+    _control('one', 'basic'),
+    _control('two', 'second'),
+  ]);
+
+  // Then
+  assert.deepEqual(
+    run.results.calibration?.controls?.map((c) => c.id),
+    ['two'],
+  );
+});
+
+test('runSuite calibrates every control without a case selection', async (t) => {
+  // Given
+  const run = await suiteRun(t, {}, { calibrate: true });
+
+  // When
+  await run.start(run.cases, [
+    _control('one', 'basic'),
+    _control('two', 'second'),
+  ]);
+
+  // Then
+  assert.deepEqual(
+    run.results.calibration?.controls?.map((c) => c.id),
+    ['one', 'two'],
+  );
+});
+
+test('runSuite reports calibration unavailable when the case has no controls', async (t) => {
+  // Given
+  const run = await suiteRun(t, {}, { calibrate: true, case: 'second' });
+
+  // When
+  await run.start(run.cases, [_control('one', 'basic')]);
+
+  // Then
+  assert.equal(run.results.calibration?.status, 'unavailable');
+  assert.match(run.results.calibration?.reason ?? '', /second/);
+});
