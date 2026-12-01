@@ -20,28 +20,34 @@ import {
 } from './helpers.ts';
 import { readJSON } from '../lib/utils.ts';
 
-test('arguments resolve defaults and all supported overrides', () => {
+test('arguments resolve defaults and all supported overrides', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const a = argumentsFor(['plan', '--model', 'agent']);
-  const b = argumentsFor([
-    'plan',
-    '--model',
-    'a',
-    '--judge-model',
-    'b',
-    '--reasoning',
-    'low',
-    '--judge-reasoning',
-    'medium',
-    '--skill',
-    'candidate',
-    '--compare',
-    'baseline.json',
-    '--case',
-    'complete',
-    '--calibrate',
-  ]);
-  const help = argumentsFor(['--help']);
+  const a = argumentsFor(['plan', '--model', 'agent'], root);
+  const b = argumentsFor(
+    [
+      'plan',
+      '--model',
+      'a',
+      '--judge-model',
+      'b',
+      '--reasoning',
+      'low',
+      '--judge-reasoning',
+      'medium',
+      '--skill',
+      'candidate',
+      '--compare',
+      'baseline.json',
+      '--case',
+      'complete',
+      '--calibrate',
+    ],
+    root,
+  );
+  const help = argumentsFor(['--help'], root);
 
   // Then
   assert.equal(a.judgeModel, 'agent');
@@ -58,9 +64,15 @@ test('arguments resolve defaults and all supported overrides', () => {
   assert.equal(help.help, true);
 });
 
-test('no-skill flag selects a suite without resolving a skill directory', () => {
+test('no-skill flag selects a suite without resolving a skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--model', 'agent', '--no-skill']);
+  const options = argumentsFor(
+    ['plan', '--model', 'agent', '--no-skill'],
+    root,
+  );
 
   // Then
   assert.equal(options.noSkill, true);
@@ -68,26 +80,31 @@ test('no-skill flag selects a suite without resolving a skill directory', () => 
   assert.equal(options.skill, '');
 });
 
-test('no-skill flag cannot be combined with a skill directory', () => {
+test('no-skill flag cannot be combined with a skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
   const act = () =>
-    argumentsFor([
-      'plan',
-      '--model',
-      'a',
-      '--no-skill',
-      '--skill',
-      'candidate',
-    ]);
+    argumentsFor(
+      ['plan', '--model', 'a', '--no-skill', '--skill', 'candidate'],
+      root,
+    );
 
   // Then
   assert.throws(act, /--no-skill and --skill are mutually exclusive/);
 });
 
-test('no-checks flag skips the suite checks and keeps the skill', () => {
+test('no-checks flag skips the suite checks and keeps the skill', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--model', 'agent', '--no-checks']);
-  const defaults = argumentsFor(['plan', '--model', 'agent']);
+  const options = argumentsFor(
+    ['plan', '--model', 'agent', '--no-checks'],
+    root,
+  );
+  const defaults = argumentsFor(['plan', '--model', 'agent'], root);
 
   // Then
   assert.equal(options.noChecks, true);
@@ -96,15 +113,324 @@ test('no-checks flag skips the suite checks and keeps the skill', () => {
   assert.ok(!defaults.noChecks);
 });
 
-test('create flag needs a case but no model', () => {
+test('create flag needs a case but no model', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--case', 'x', '--create']);
-  const act = () => argumentsFor(['plan', '--create']);
+  const options = argumentsFor(['plan', '--case', 'x', '--create'], root);
+  const act = () => argumentsFor(['plan', '--create'], root);
 
   // Then
   assert.equal(options.create, true);
   assert.equal(options.case, 'x');
   assert.throws(act, /--case/);
+});
+
+const CONFIG = [
+  'execution:',
+  '  agent: claude',
+  '  agent_model: config-model',
+  '  agent_reasoning: low',
+  '  skill_dir: candidate/plan',
+].join('\n');
+
+test('config file supplies settings and judge defaults follow them', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', CONFIG);
+
+  // When
+  const options = argumentsFor(['plan'], root);
+
+  // Then
+  assert.equal(options.agent, 'claude');
+  assert.equal(options.model, 'config-model');
+  assert.equal(options.reasoning, 'low');
+
+  assert.equal(options.judgeModel, 'config-model');
+  assert.equal(options.judgeReasoning, 'low');
+
+  assert.equal(options.skill, path.join(root, 'candidate/plan'));
+});
+
+test('CLI flags override the config file', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(
+    root,
+    'config.yml',
+    `${CONFIG}\n  judge_model: config-judge\n  judge_reasoning: medium\n`,
+  );
+
+  // When
+  const options = argumentsFor(
+    [
+      'plan',
+      '--agent',
+      'codex',
+      '--model',
+      'cli-model',
+      '--reasoning',
+      'xhigh',
+      '--judge-model',
+      'cli-judge',
+      '--judge-reasoning',
+      'minimal',
+      '--skill',
+      'other',
+    ],
+    root,
+  );
+
+  // Then
+  assert.equal(options.agent, 'codex');
+  assert.equal(options.model, 'cli-model');
+  assert.equal(options.reasoning, 'xhigh');
+  assert.equal(options.judgeModel, 'cli-judge');
+  assert.equal(options.judgeReasoning, 'minimal');
+  assert.equal(options.skill, path.resolve('other'));
+});
+
+test('no-skill flag overrides a config skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', CONFIG);
+
+  // When
+  const options = argumentsFor(['plan', '--no-skill'], root);
+
+  // Then
+  assert.equal(options.noSkill, true);
+  assert.equal(options.skill, '');
+});
+
+test('config flag reads an explicit file and resolves its skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+  const file = await put(root, 'nested/custom.yml', CONFIG);
+
+  // When
+  const options = argumentsFor(['plan', '--config', file], root);
+
+  // Then
+  assert.equal(options.config, file);
+  assert.equal(options.model, 'config-model');
+  assert.equal(options.skill, path.join(root, 'nested/candidate/plan'));
+});
+
+test('config flag rejects a missing file, also when creating a case', async (t) => {
+  // Given
+  const root = await temporary(t);
+  const file = path.join(root, 'missing.yml');
+
+  // When
+  const run = () =>
+    argumentsFor(['plan', '--model', 'm', '--config', file], root);
+  const create = () =>
+    argumentsFor(['plan', '--case', 'x', '--create', '--config', file], root);
+
+  // Then
+  assert.throws(run, /Cannot read config file/);
+  assert.throws(create, /Cannot read config file/);
+});
+
+test('config flag resolves a relative path against the current directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+  const file = await put(root, 'custom.yml', CONFIG);
+  const relative = path.relative(process.cwd(), file);
+
+  // When
+  const options = argumentsFor(['plan', '--config', relative], root);
+
+  // Then
+  assert.equal(options.config, file);
+  assert.equal(options.model, 'config-model');
+});
+
+test('CLI model and reasoning set the judge defaults over the config file', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', CONFIG);
+
+  // When
+  const options = argumentsFor(
+    ['plan', '--model', 'cli-model', '--reasoning', 'xhigh'],
+    root,
+  );
+
+  // Then
+  assert.equal(options.model, 'cli-model');
+  assert.equal(options.judgeModel, 'cli-model');
+
+  assert.equal(options.reasoning, 'xhigh');
+  assert.equal(options.judgeReasoning, 'xhigh');
+});
+
+test('root config skill directory must match the suite name', async (t) => {
+  // Given
+  const root = await temporary(t);
+  const file = await put(root, 'config.yml', CONFIG);
+
+  await put(root, 'skills/review/config.yml', 'execution:\n  agent: codex\n');
+
+  // When
+  const act = () => argumentsFor(['review'], root);
+
+  // Then
+  assert.throws(act, {
+    message: `execution.skill_dir in ${file} points to 'plan' but the suite is 'review'; use --skill or --no-skill`,
+  });
+});
+
+test('skill flags bypass a mismatched root config skill directory', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', CONFIG);
+
+  // When
+  const baseline = argumentsFor(['review', '--no-skill'], root);
+  const explicit = argumentsFor(['review', '--skill', 'other/review'], root);
+
+  // Then
+  assert.equal(baseline.skill, '');
+  assert.equal(explicit.skill, path.resolve('other/review'));
+});
+
+test('suite config skill directory overrides a mismatched root one', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', CONFIG);
+  await put(
+    root,
+    'skills/review/config.yml',
+    'execution:\n  skill_dir: ../../other\n',
+  );
+
+  // When
+  const options = argumentsFor(['review'], root);
+
+  // Then
+  assert.equal(options.skill, path.join(root, 'other'));
+});
+
+test('suite config overrides the root config per key', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', CONFIG);
+  await put(
+    root,
+    'skills/plan/config.yml',
+    'execution:\n  agent_model: suite-model\n  skill_dir: ../../plan-v2\n',
+  );
+
+  // When
+  const options = argumentsFor(['plan'], root);
+
+  // Then
+  assert.equal(options.model, 'suite-model');
+  assert.equal(options.judgeModel, 'suite-model');
+
+  assert.equal(options.agent, 'claude');
+  assert.equal(options.reasoning, 'low');
+
+  assert.equal(options.skill, path.join(root, 'plan-v2'));
+});
+
+test('config flag overrides the suite and root configs and flags override all', async (t) => {
+  // Given
+  const root = await temporary(t);
+  const file = await put(
+    root,
+    'custom.yml',
+    'execution:\n  agent_model: file-model\n  judge_model: file-judge\n  skill_dir: any-name\n',
+  );
+
+  await put(root, 'config.yml', `${CONFIG}\n  judge_reasoning: medium\n`);
+  await put(
+    root,
+    'skills/plan/config.yml',
+    'execution:\n  agent_model: suite-model\n  agent_reasoning: xhigh\n',
+  );
+
+  // When
+  const layered = argumentsFor(['plan', '--config', file], root);
+  const flagged = argumentsFor(
+    [
+      'plan',
+      '--config',
+      file,
+      '--model',
+      'cli-model',
+      '--reasoning',
+      'minimal',
+    ],
+    root,
+  );
+
+  // Then
+  assert.equal(layered.model, 'file-model');
+  assert.equal(layered.judgeModel, 'file-judge');
+  assert.equal(layered.reasoning, 'xhigh');
+  assert.equal(layered.judgeReasoning, 'medium');
+  assert.equal(layered.agent, 'claude');
+  assert.equal(layered.skill, path.join(root, 'any-name'));
+
+  assert.equal(flagged.model, 'cli-model');
+  assert.equal(flagged.judgeModel, 'file-judge');
+  assert.equal(flagged.reasoning, 'minimal');
+  assert.equal(flagged.judgeReasoning, 'medium');
+});
+
+test('an invalid suite config fails, also when creating a case', async (t) => {
+  // Given
+  const root = await temporary(t);
+  const file = await put(root, 'skills/plan/config.yml', 'execution: [');
+
+  // When
+  const run = () => argumentsFor(['plan', '--model', 'm'], root);
+  const create = () => argumentsFor(['plan', '--case', 'x', '--create'], root);
+
+  // Then
+  assert.throws(run, { message: new RegExp(`^Invalid YAML in ${file}`) });
+  assert.throws(create, { message: new RegExp(`^Invalid YAML in ${file}`) });
+});
+
+test('model is required from the CLI or the config file', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', 'execution:\n  agent: claude\n');
+
+  // When
+  const act = () => argumentsFor(['plan'], root);
+
+  // Then
+  assert.throws(act, {
+    message:
+      '--model is required (or execution.agent_model in a config file); use --help',
+  });
+});
+
+test('main reads the config file from the evals root', async (t) => {
+  // Given
+  const root = await temporary(t);
+
+  await put(root, 'config.yml', 'execution:\n  agent: unknown\n');
+
+  // When
+  const act = main(['plan'], { evalRoot: root });
+
+  // Then
+  await assert.rejects(act, /Unknown execution\.agent/);
 });
 
 test('main scaffolds a case without calling the agent', async (t) => {
@@ -162,9 +488,12 @@ for (const args of [
   ['--self-test'],
   ['plan', '--self-test'],
 ]) {
-  test(`arguments reject ${args.join(' ') || 'empty'}`, () => {
+  test(`arguments reject ${args.join(' ') || 'empty'}`, async (t) => {
+    // Given
+    const root = await temporary(t);
+
     // When
-    const act = () => argumentsFor(args);
+    const act = () => argumentsFor(args, root);
 
     // Then
     assert.throws(act);
@@ -187,6 +516,7 @@ test('CLI exposes help, rejects removed self-test and missing model', () => {
       assert.ok(!result.stdout.includes('--self-test'));
       assert.match(result.stdout, /\[--skill DIR \| --no-skill\]/);
       assert.match(result.stdout, /\[--no-checks\]/);
+      assert.match(result.stdout, /\[--config FILE\]/);
     }
   }
 });

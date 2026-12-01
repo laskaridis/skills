@@ -53,6 +53,7 @@ flowchart TD
   agents[agents.ts]
   calibration[calibration.ts]
   cases[cases.ts]
+  config[config.ts]
   checks[checks.ts]
   controls[controls.ts]
   execution[execution.ts]
@@ -63,7 +64,7 @@ flowchart TD
   runCase[run-case.ts]
   ui[ui.ts]
 
-  run --> agents & calibration & cases & checks & controls & preflight
+  run --> agents & calibration & cases & checks & config & controls & preflight
   run --> reporting & results & runCase & ui
   run -.-> execution
 
@@ -82,6 +83,8 @@ flowchart TD
 
   controls -.-> cases & judging
 
+  config --> agents
+
   results --> execution
   results -.-> agents & calibration & reporting & runCase
 
@@ -95,7 +98,7 @@ flowchart TD
 ## Execution flow
 
 ```
-CLI args
+CLI args + config.yml  flag > --config > suite config.yml > root config.yml > default
   │
   ▼
  [1] Preflight          see preflight.ts
@@ -140,6 +143,7 @@ A suite is named after the skill it evaluates (example `evals/skills/plan/` for 
 ```
 evals/skills/<skill>/
   README.md              Optional: Human guide to the suite.
+  config.yml             Optional: Execution settings for this suite (see README).
   cases/<id>/            Required: At least one case.
     prompt.md            Required: The user request sent to the skill.
     expected.md          Required: Requirements the quality judge grades.

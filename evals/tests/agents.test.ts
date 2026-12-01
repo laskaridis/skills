@@ -109,9 +109,12 @@ test('claude agent validates reasoning and uses its own skill layout', () => {
   assert.equal(agent.skillPrompt('plan', 'Task'), '/plan\n\nTask');
 });
 
-test('codex remains the default agent and keeps its skill layout', () => {
+test('codex remains the default agent and keeps its skill layout', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const options = argumentsFor(['plan', '--model', 'm']);
+  const options = argumentsFor(['plan', '--model', 'm'], root);
   const agent = getAgent(options.agent);
 
   // Then
@@ -120,11 +123,18 @@ test('codex remains the default agent and keeps its skill layout', () => {
   assert.match(agent.skillPrompt('plan', 'Task'), /^\$plan\n/);
 });
 
-test('--agent is parsed and validated', () => {
+test('--agent is parsed and validated', async (t) => {
+  // Given
+  const root = await temporary(t);
+
   // When
-  const claude = argumentsFor(['plan', '--model', 'm', '--agent', 'claude']);
-  const invalid = () => argumentsFor(['plan', '--model', 'm', '--agent', 'x']);
-  const missing = () => argumentsFor(['plan', '--model', 'm', '--agent']);
+  const claude = argumentsFor(
+    ['plan', '--model', 'm', '--agent', 'claude'],
+    root,
+  );
+  const invalid = () =>
+    argumentsFor(['plan', '--model', 'm', '--agent', 'x'], root);
+  const missing = () => argumentsFor(['plan', '--model', 'm', '--agent'], root);
 
   // Then
   assert.equal(claude.agent, 'claude');

@@ -62,18 +62,56 @@ TypeScript through Node's native type stripping, so there is no build step.
 | Option                     | What it does                                                                                                                                                   |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--agent AGENT`            | Agent CLI: `codex` or `claude`. Defaults to `codex`. Judge uses the same CLI.                                                                                  |
-| `--model MODEL`            | Agent model. Required for live runs.                                                                                                                           |
+| `--model MODEL`            | Agent model. Required for live runs unless set in the [config file](#configuration-file).                                                                      |
 | `--case CASE_ID`           | Run one case instead of all.                                                                                                                                   |
 | `--skill DIR`              | Load the skill from `DIR` (must contain `SKILL.md`) instead of `skills/<skill>`.                                                                               |
 | `--no-skill`               | Baseline run: the skill is neither installed nor invoked. `<skill>` still selects the suite. Cannot be combined with `--skill`.                                |
 | `--no-checks`              | Skip the suite's deterministic checks (`checks.ts`). Each case's checks are `skipped` and the judge still runs; `results.json` records `checks_mode: skipped`. |
-| `--judge-model MODEL`      | Judge model. Defaults to the agent's model.                                                                                                                    |
+| `--judge-model MODEL`      | Judge model. Defaults to the agent's model unless a config file sets `judge_model`.                                                                            |
 | `--reasoning EFFORT`       | Agent reasoning effort. Defaults to `high`; use a value your model supports.                                                                                   |
-| `--judge-reasoning EFFORT` | Judge reasoning effort. Defaults to the agent's.                                                                                                               |
+| `--judge-reasoning EFFORT` | Judge reasoning effort. Defaults to the agent's unless a config file sets `judge_reasoning`.                                                                   |
 | `--compare FILE`           | Compare against an earlier `results.json`. Still runs agent and judge.                                                                                         |
 | `--calibrate`              | Also judge the prepared controls in the suite, only those of `--case` when given (see [controls](docs/ADD_CASES.md#check-the-judge-with-controls)).            |
 | `--create`                 | With `--case`, scaffold `skills/<skill>/cases/<CASE_ID>/` (prompt, checklist, fixtures). Fails if the skill is missing or the case exists; needs no model.     |
+| `--config FILE`            | Read execution settings from `FILE`, overriding other config files (see [Configuration file](#configuration-file)).                                            |
 | `--help`                   | Print syntax.                                                                                                                                                  |
+
+### Configuration file
+
+Put execution settings you repeat in a `config.yml` instead of on the command
+line. All keys are optional:
+
+```yaml
+execution:
+  agent: claude # --agent
+  agent_model: claude-sonnet-5-5 # --model
+  agent_reasoning: high # --reasoning
+  judge_model: claude-opus-5-5 # --judge-model
+  judge_reasoning: high # --judge-reasoning
+  skill_dir: ../../candidates/plan # --skill
+```
+
+Config files, least to most specific:
+
+1. `evals/config.yml`: all suites.
+2. `evals/skills/<skill>/config.yml`: one suite.
+3. `--config FILE`: one run.
+
+Each key comes from the most specific source that sets it; CLI flags beat all
+files and built-in defaults apply last. For example, `agent: claude` in
+`evals/config.yml` and `agent_model: m` in the suite file give
+`--agent claude --model m`. A `judge_model` or `judge_reasoning` set in any
+config file stays fixed when `--model` or `--reasoning` changes.
+
+`skill_dir` is relative to its own file. In `evals/config.yml` its folder name
+must match the suite name, since that file applies to every suite; use
+`--skill`, `--no-skill` (which ignores `skill_dir`) or a suite file instead.
+An empty file or `execution` sets nothing. A missing `evals/config.yml` or
+suite `config.yml` is fine; a missing `--config` file, unknown keys and empty values are errors.
+
+Relative `--config`, `--skill` and `--compare` paths resolve against the
+current directory, which is `evals/` under `pnpm eval` (pnpm runs scripts in the
+package directory).
 
 Each agent or judge invocation has a fixed ten-minute timeout with no override;
 a whole suite can take longer.
