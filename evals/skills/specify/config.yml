@@ -1,0 +1,4 @@
+execution:
+  agent: claude
+  agent_model: claude-sonnet-5-5
+  agent_reasoning: low
