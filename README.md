@@ -22,6 +22,9 @@ npx skills add laskaridis/skills@plan
 # Install tdd
 npx skills add laskaridis/skills@tdd
 
+# Install implement-task
+npx skills add laskaridis/skills@implement-task
+
 # Install verify
 npx skills add laskaridis/skills@verify
 
@@ -40,7 +43,7 @@ I usually use these skills when delivering non-trivial features:
 2. Use `specify` to preserve the agreed product and technical context as a feature spec.
 3. Use `ddd` to capture domain language following the linguistic boundaries imposed by the business model.
 4. Use `plan` to break the spec into a task list plan.
-5. Use `tdd` to implement each behavior in an AFK coding-loop.
+5. Use `tdd` to implement each behavior in an AFK coding-loop, or `implement-task` to deliver a whole task end to end (explore, TDD, review, verify, PR).
 6. Use `verify` to independently verify each task.
 7. Use `doc-gardening` to verify that the project's documentation still matches the code, either ad hoc or on a schedule.
 8. Use `gh-review-pr` to get a thorough, read-only review of a pull request posted directly as inline GitHub comments.
