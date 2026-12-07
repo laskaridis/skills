@@ -5,90 +5,101 @@ description: "Implement a single assigned coding task end to end. Use when the u
 
 # Goal
 
-Deliver one coding task as a reviewed and verified pull request. Your workflow is decomposed
-in sub-tasks, each executed by a subagent with a fresh context. Your role is to orchestrate
-those agents to achieve your goal.
+Deliver one coding task as a reviewed and verified pull request.
 
 ## User input
 
 The user is expected to provide the **TASK**: a description of the change to implement,
-optionally referencing resources such as a specification, task plan, issue, or documents.
+optionally referencing resources such as a specification document, a task plan, an issue, 
+or additional supporting documents which provide context.
 
 If the task description is missing, is ambiguous or references resources you cannot access,
 stop and ask the user.
 
 ## Core rules
 
-- When you are missing critical information that stops you from fulfilling your goal, stop
-  and surface the gap while preserving your work. Do not try to fill the gap with unchecked
+- When you are missing information that stops you from fulfilling your goal, stop and surface
+  the gap while preserving your work. Do not fill gaps or resolve abiguity with unchecked 
   assumptions.
-- Keep the change scoped to the task. Do not add unrequested behavior or unrelated changes.
-- Give every subagent a self-contained brief. It starts with a fresh context and knows only
-  what you tell it. Include the task, relevant requirements, and the findings it needs.
+- Keep the changes scoped to the TASK. Do not add unrequested behavior or unrelated changes.
+- Give subagents a sparse brief. Do not replicate information that already exists in the
+  codebase. Where possible use pointers instead, such as paths to files, commit hashes, etc.
 - Treat subagent reports as claims. Check key claims before acting on them.
-- Never merge the pull request.
+- Never merge pull requests into the mainline, unless explicitly asked by the user.
 
 ## Workflow
 
 ### 1. Understand the task
 
-- Read the task description and every resource it references (specs, plans, issues, docs).
+- Read the task description and every resource provided by the user (specs, plans, issues, docs).
 - Extract the expected behavior, acceptance criteria, constraints, and out-of-scope items.
-- Read project instructions (e.g. `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) for
-  conventions, verification commands, and branch/commit rules.
 
-### 2. Explore the affected codebase
+### 2. Explore the codebase
 
-Spawn an exploration subagent with a fresh context. Give it the task summary and ask it
-to report, without editing files:
+Spawn an exploration subagent with a fresh context to assess the impact of the changes in the
+codebase. Ask to explore without editing any files:
 
-- Files and modules the change affects, with the reason for each.
-- Existing tests covering that behavior, and the test conventions and commands in use.
+- Files and modules the change affects with the reason for each.
+- Existing tests that may be affected by the change.
 - Documentation that must change with the behavior.
 - Relevant contracts, architectural constraints, and patterns to follow.
-- Risks or open questions.
 
-Review the report. Resolve open questions that block implementation, asking the user if
-needed.
+Review the findings and identify any gaps, ambiguity or open questions that block development 
+and if needed escalated to the user.
 
-### 3. Implement with TDD
+### 3. Create a list of ground-truth test scenarios
+
+Spawn a subagent with a fresh context to create a list of test scenarios. Instruct it to:
+
+- Identify the expected behavior directly from the specifications and acceptance criteria.
+- Identify edge cases and failure modes.
+- Create a list of vertical test scenarios that exhaustively cover the expected behavior and
+  edge cases.
+- Map each test scenario's expectations directly to specifications, requirements and acceptance
+  criteria provided by the user.
+- Align test scenarios with existing architecture/design and established contracts.
+- Test scenarios must be independent of the implementation. Name them after the behavior they 
+  enable, not implementation internals.
+- Keep each test scenario focused on one behavior derived from the specification or acceptance
+  criterion.
+- Report back a list of newly identified test scenarios to be added or existing ones that need to
+  change, referencing explicitly the specification requirement or acceptance criterion to which 
+  each maps.
+
+### 4. Implement 
 
 Make sure work happens on a feature branch, not the default branch.
 
-Spawn a coding subagent with a fresh context. Provide:
+Spawn a coding subagent with a fresh context instructing it to implement the task using the `tdd`
+skill (if available). Brief it with:
 
 - The task, acceptance criteria, and constraints from step 1.
-- The exploration report from step 2.
-- An instruction to implement test-first (red → green → refactor). If a `tdd` skill is
-  available, instruct the subagent to use it.
-- An instruction to update affected documentation and report: scenarios covered, tests
-  added, files changed, and commands run with their results.
-
-### 4. Review and fix
-
-Spawn a review subagent with a fresh context. Provide the task, acceptance criteria, and
-the change boundary (base revision and current working tree or branch). If a `verify` or
-`code-review` skill is available, instruct the subagent to use it. Ask for evidence-backed
-findings ranked by severity, without file edits.
-
-Assess the findings. Delegate the important ones (correctness, missing requirements,
-inadequate tests, regressions, security) to a coding subagent with a fresh context, giving
-it the findings and the task context. Skip nitpicks and speculative suggestions.
-Repeat the review if the fixes were substantial.
+- The test scenario list from step 3.
+- Pointers to the relevant findings from step 2 (affected files, tests, docs, contracts). These 
+  should to be treated as a starting point not an authoritative list of files that need to change. 
+  The subagent is free to explore the codebase as needed and revise the list if neccessary.
+- Run pre-commit checks before returning and make sure they pass.
 
 ### 5. Verify
 
-- Run the broadest verification command the project defines (e.g. `check`, `ci`, `test`,
-  `lint` + `typecheck` + `test`), as documented in project instructions or build files.
-- Run the pre-commit checks (e.g. pre-commit hooks, lint-staged) and make sure they pass.
-- Fix failures caused by the change, via a coding subagent if non-trivial. Report
-  pre-existing failures separately instead of fixing them.
+Spawn a verification subagent with a fresh context to review the generated code and identify 
+critical problems that need fixing. Ask for:
 
-### 6. Create a pull request
+- Use the `verify` skill if availale.
+- Evidence-backed findings without file edits. 
+- Run the broadest verification command the project defines, as documented in project 
+  instructions or build files.
+
+Delegate findings to the previous coding subagent to fix them. Repeat the review if the fixes were
+substantial, re-using the previous verification and coding subagents as needed.
+
+### 8. Create or pull request (or update it)
 
 - Commit the changes with a clear message following the project's conventions.
-- Push the branch and open a pull request. Describe what changed, why, how it was
-  verified, and link the task and referenced resources.
+- Open a pull request (if one not available) and push your changes. If a PR is already present use it.
+- Wait til the CI/CD checks are all green. If they fail, spawn a troubleshooting subagent to 
+  identify the cause. Delegate the fix back to the existing coding subagent. Then push upstream and 
+  verify the fix.
 
 ## Reporting
 
@@ -96,6 +107,9 @@ When done, report:
 
 - The pull request link.
 - A short summary of the change and the files affected.
-- Review findings and how each was resolved or why it was skipped.
-- Verification commands run and their results.
+- The list of identified test scenarios traced to the corresponding requirements and acceptance criteria. 
+- Code review findings and how each was resolved or why it was skipped.
+- Evidence that proves that the code delivers what was intended and why it works (including verification 
+  commands run and their results).
+- If the CI/CD pipeline failed, mention why and how it was fixed.
 - Anything left unresolved or needing the user's attention.
