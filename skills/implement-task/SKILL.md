@@ -98,7 +98,7 @@ critical problems that need fixing. Ask for:
 Delegate findings to the previous coding subagent to fix them. Repeat the review if the fixes were
 substantial, re-using the previous verification and coding subagents as needed.
 
-### 8. Create or pull request (or update it)
+### 6. Create or pull request (or update it)
 
 - Commit the changes with a clear message following the project's conventions.
 - Open a pull request (if one is not available) and push your changes. If a PR is already present use it.
