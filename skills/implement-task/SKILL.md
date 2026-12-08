@@ -21,7 +21,7 @@ stop and ask the user.
 - Assume that the user is AFK while you are implementing the task. Don't assume that the user
   will be available to assist.
 - When you notice a critical gap or ambiguity in the task's requirements then stop and escalate
-  to the user. Do not fill gaps or resolve abiguity with unchecked assumptions.
+  to the user. Do not fill gaps or resolve ambiguity with unchecked assumptions.
 - Keep the changes scoped to the TASK. Do not add unrequested behavior or unrelated changes.
 - Give subagents a sparse brief. Do not replicate information that already exists in the
   codebase. Where possible use pointers instead, such as paths to files, commit hashes, etc.
@@ -67,13 +67,13 @@ Spawn a subagent with a fresh context to create a list of test scenarios. Instru
   criterion.
 - Save the list of proposed test cases in a temporary session file outside the repository that 
   can be referenced by other subagents. Make sure that each test case can be traced back to 
-  the requirement or acceptance crieria they enable. 
+  the requirement or acceptance criteria they enable. 
 
 ### 4. Implement 
 
-Make sure work happens on a feature branch, not the default branch. If not
+Make sure work happens on a feature branch, not the default branch. If no
 feature branch is available create one following the specification's name:
-`feautre/<spec-file-name>`.
+`feature/<spec-file-name>`.
 
 Spawn a coding subagent with a fresh context instructing it to implement the task using the `tdd`
 skill (if available). Brief it with:
@@ -81,8 +81,8 @@ skill (if available). Brief it with:
 - Pointers to the task, acceptance criteria, and constraints from step 1.
 - Pointer to the test scenario list file from step 3.
 - Pointers to the findings from step 2 (affected files, tests, docs, contracts). These 
-  should to be treated as a starting point not an authoritative list of files that need to change. 
-  The subagent is free to explore the codebase as needed and revise the list if neccessary.
+  should be treated as a starting point not an authoritative list of files that need to change. 
+  The subagent is free to explore the codebase as needed and revise the list if necessary.
 - Ask to run pre-commit checks before returning and make sure they pass.
 
 ### 5. Verify
@@ -90,7 +90,7 @@ skill (if available). Brief it with:
 Spawn a verification subagent with a fresh context to review the generated code and identify 
 critical problems that need fixing. Ask for:
 
-- Use the `verify` skill if availale.
+- Use the `verify` skill if available.
 - Evidence-backed findings without file edits. 
 - Run the broadest verification command the project defines, as documented in project 
   instructions or build files.
@@ -101,8 +101,8 @@ substantial, re-using the previous verification and coding subagents as needed.
 ### 8. Create or pull request (or update it)
 
 - Commit the changes with a clear message following the project's conventions.
-- Open a pull request (if one not available) and push your changes. If a PR is already present use it.
-- Wait til the CI/CD checks are all green. If they fail, spawn a troubleshooting subagent to 
+- Open a pull request (if one is not available) and push your changes. If a PR is already present use it.
+- Wait until the CI/CD checks are all green. If they fail, spawn a troubleshooting subagent to 
   identify the cause. Delegate the fix back to the existing coding subagent. Then push upstream and 
   verify the fix.
 
