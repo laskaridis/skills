@@ -18,9 +18,10 @@ stop and ask the user.
 
 ## Core rules
 
-- When you are missing information that stops you from fulfilling your goal, stop and surface
-  the gap while preserving your work. Do not fill gaps or resolve abiguity with unchecked 
-  assumptions.
+- Assume that the user is AFK while you are implementing the task. Don't assume that the user
+  will be available to assist.
+- When you notice a critical gap or ambiguity in the task's requirements then stop and escalate
+  to the user. Do not fill gaps or resolve abiguity with unchecked assumptions.
 - Keep the changes scoped to the TASK. Do not add unrequested behavior or unrelated changes.
 - Give subagents a sparse brief. Do not replicate information that already exists in the
   codebase. Where possible use pointers instead, such as paths to files, commit hashes, etc.
@@ -43,9 +44,11 @@ codebase. Ask to explore without editing any files:
 - Existing tests that may be affected by the change.
 - Documentation that must change with the behavior.
 - Relevant contracts, architectural constraints, and patterns to follow.
+- Save your notes in a temporary session file outside the repository that can be referenced
+  by other subagents.
 
-Review the findings and identify any gaps, ambiguity or open questions that block development 
-and if needed escalated to the user.
+Call out any gaps, ambiguity or open questions that block development and if needed escalated
+to the user. Don't proceed unless this step has finished. 
 
 ### 3. Create a list of ground-truth test scenarios
 
@@ -62,23 +65,25 @@ Spawn a subagent with a fresh context to create a list of test scenarios. Instru
   enable, not implementation internals.
 - Keep each test scenario focused on one behavior derived from the specification or acceptance
   criterion.
-- Report back a list of newly identified test scenarios to be added or existing ones that need to
-  change, referencing explicitly the specification requirement or acceptance criterion to which 
-  each maps.
+- Save the list of proposed test cases in a temporary session file outside the repository that 
+  can be referenced by other subagents. Make sure that each test case can be traced back to 
+  the requirement or acceptance crieria they enable. 
 
 ### 4. Implement 
 
-Make sure work happens on a feature branch, not the default branch.
+Make sure work happens on a feature branch, not the default branch. If not
+feature branch is available create one following the specification's name:
+`feautre/<spec-file-name>`.
 
 Spawn a coding subagent with a fresh context instructing it to implement the task using the `tdd`
 skill (if available). Brief it with:
 
-- The task, acceptance criteria, and constraints from step 1.
-- The test scenario list from step 3.
-- Pointers to the relevant findings from step 2 (affected files, tests, docs, contracts). These 
+- Pointers to the task, acceptance criteria, and constraints from step 1.
+- Pointer to the test scenario list file from step 3.
+- Pointers to the findings from step 2 (affected files, tests, docs, contracts). These 
   should to be treated as a starting point not an authoritative list of files that need to change. 
   The subagent is free to explore the codebase as needed and revise the list if neccessary.
-- Run pre-commit checks before returning and make sure they pass.
+- Ask to run pre-commit checks before returning and make sure they pass.
 
 ### 5. Verify
 
