@@ -1,6 +1,7 @@
 ---
 name: implement-task
 description: "Implement a single assigned coding task end to end. Use when the user assigns a specific coding task to implement and deliver."
+disable-model-invocation: true
 ---
 
 # Goal
