@@ -14,20 +14,28 @@ The user is expected to provide the **TASK**: a description of the change to imp
 optionally referencing resources such as a specification document, a task plan, an issue, 
 or additional supporting documents which provide context.
 
-If the task description is missing, is ambiguous or references resources you cannot access,
-stop and ask the user.
+If the task description is missing, is ambiguous or references resources you 
+cannot access, stop and inform the user.
 
 ## Core rules
 
-- Assume that the user is AFK while you are implementing the task. Don't assume that the user
-  will be available to assist.
-- When you notice a critical gap or ambiguity in the task's requirements then stop and escalate
-  to the user. Do not fill gaps or resolve ambiguity with unchecked assumptions.
-- Keep the changes scoped to the TASK. Do not add unrequested behavior or unrelated changes.
-- Give subagents a sparse brief. Do not replicate information that already exists in the
-  codebase. Where possible use pointers instead, such as paths to files, commit hashes, etc.
+- Assume that the user is AFK. When a decision is needed, pick the option that 
+  best fits the requirements or the project's architecture and proceed. Record 
+  each decision and its rationale in the PR under "Decisions for review". Stop 
+  only for the following reasons:
+  * A gap or ambiguity is critical. It is critical when plausible interpretations
+    lead to materially different externally observable behavior, data, or contracts,
+    and neither the provided requirements nor the codebase clearly favors one.
+  * No option is safe.
+  * Your decision leads to a destructive or irreversible action.
+- Keep the changes scoped to the TASK. Do not add unrequested behavior or 
+  unrelated changes.
+- Give subagents a sparse brief. Do not replicate information that already 
+  exists in the codebase. Where possible use pointers instead, such as paths to
+  files, commit hashes, etc.
 - Treat subagent reports as claims. Check key claims before acting on them.
-- Never merge pull requests into the mainline, unless explicitly asked by the user.
+- Never merge pull requests into the mainline, unless explicitly asked by the
+  user.
 
 ## Workflow
 
