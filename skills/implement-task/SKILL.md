@@ -10,9 +10,8 @@ Deliver one coding task as a reviewed and verified pull request.
 
 ## User input
 
-The user is expected to provide the **TASK**: a description of the change to implement,
-optionally referencing resources such as a specification document, a task plan, an issue, 
-or additional supporting documents which provide context.
+The user is expected to provide the **TASK**: a description of a change to implement,
+optionally with additional supporting resources that provide context.
 
 If the task description is missing, is ambiguous or references resources you 
 cannot access, stop and inform the user.
