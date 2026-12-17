@@ -8,6 +8,10 @@ argument-hint: <path to spec>
 
 Convert a specification file into an implementation task plan which coding agents can follow to produce a feature aligned to the given specifications. The task plan must assume that it will be implemented without the mediation of a human developer.
 
+## Prerequisites
+
+This workflow needs the `verify-plan` skill in the user's project. Look for it in the project's skills directory. If missing, install it with `npx skills add laskaridis/skills@verify-plan`. If the install fails, stop and inform the user.
+
 ## User input
 
 The user is REQUIRED to provide a specification file. If none has been provided then stop and ask the user.
@@ -115,17 +119,9 @@ Before you write any tasks:
 
 **Goal:** Ensure that the task plan delivers the specified value following the project's architecture and conventions.
 
-Before returning, verify that all of the following conditions are satisfied:
+Before returning:
 
-- Every specification acceptance criterion is covered by at least one task.
-- All tasks collectively implement the specified feature.
-- No task introduces behaviours unsupported by the specification.
-- Output is valid JSON file, named appropriately and placed in the correct location.
-- `specification_document`, `design_document` and all context document paths are repository-root-relative and resolve to existing, readable files.
-- No material contradictions remain unresolved between the specification, design, supporting documents, and task plan.
-- Each task enabled at least one user story or one acceptance criterion.
-- Task dependencies reference valid IDs and there are no circular dependencies between tasks.
-- Every task has one cohesive, specific and unambiguous outcome that aligns with the specification.
-- Every task has clear, unambiguous completion criteria that can be locally verified.
-- No task dictates low-level implementation details that constrain the implementor.
-- The task plan can be executed by an autonomous coding agent without human steering.
+- Check that the plan file is named and placed as described in the Decompose step.
+- Run the `verify-plan` skill on the plan in a subagent with a fresh context.
+- Fix every finding and run `verify-plan` again until the verdict is `actionable`.
+- If a finding requires a product or architectural decision, ask the user instead of resolving it yourself.
