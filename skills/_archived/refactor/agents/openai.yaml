@@ -1,3 +1,0 @@
-interface:
-  display_name: "Refactor"
-  short_description: "Refactors code to improve its design, structure, and maintainability without changing its behavior."
