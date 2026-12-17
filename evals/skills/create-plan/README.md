@@ -1,17 +1,17 @@
-# Plan evaluations
+# Create-plan evaluations
 
-Evaluates the `plan` skill with the [shared harness](../../README.md), which
+Evaluates the `create-plan` skill with the [shared harness](../../README.md), which
 documents prerequisites, options, artifacts, and results. Run from `evals/`:
 
 ```sh
-pnpm eval plan --model gpt-6.1-sol --calibrate
-pnpm eval plan --model gpt-6.1-sol --case complete
-pnpm eval plan --skill ../skills/plan --model gpt-6.1-sol \
-  --compare skills/plan/artifacts/BASELINE_RUN_ID/results.json
+pnpm eval create-plan --model gpt-6.1-sol --calibrate
+pnpm eval create-plan --model gpt-6.1-sol --case complete
+pnpm eval create-plan --skill ../skills/create-plan --model gpt-6.1-sol \
+  --compare skills/create-plan/artifacts/BASELINE_RUN_ID/results.json
 pnpm test tests/plan.test.ts   # offline, no Codex calls
 ```
 
-`--skill` defaults to the repository's `skills/plan`, independent of the working
+`--skill` defaults to the repository's `skills/create-plan`, independent of the working
 directory.
 
 ## Cases

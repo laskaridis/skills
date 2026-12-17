@@ -19,7 +19,7 @@ task changes. If an install fails, stop and inform the user.
 
 ## User input
 
-The user is expected to provide the **PLAN**: a JSON task plan as produced by the `plan` skill.
+The user is expected to provide the **PLAN**: a JSON task plan as produced by the `create-plan` skill.
 
 If the plan is missing, is not valid JSON, or does not follow that schema, stop and inform the user.
 
