@@ -1,6 +1,6 @@
-# Specify evaluations
+# Create-spec evaluations
 
-One positive case, [complete](cases/complete/), exercises the real `specify`
+One positive case, [complete](cases/complete/), exercises the real `create-spec`
 skill with a Q&A about a hypothetical workshop RSVP feature that is settled
 except for two deliberately open items.
 
@@ -26,8 +26,8 @@ implementation details.
 From `evals/`:
 
 ```sh
-pnpm eval specify --model YOUR_MODEL --case complete
-pnpm eval specify --model YOUR_MODEL --case complete --calibrate
+pnpm eval create-spec --model YOUR_MODEL --case complete
+pnpm eval create-spec --model YOUR_MODEL --case complete --calibrate
 ```
 
 The three [calibration controls](judge-controls/controls.yml) are one fully correct
