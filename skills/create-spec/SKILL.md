@@ -10,7 +10,7 @@ Synthesize the current conversation context, along with your understanding of th
 
 ## Prerequisites
 
-This workflow needs the `verify-spec` skill in the user's project. Look for it in the project's skills directory. If missing, install it with `npx skills add laskaridis/skills@verify-spec`. If the install fails, stop and inform the user.
+This workflow needs the `verify-spec` skill in the user's project. Look for it in the project's skills directory. If missing, install it with `npx skills add laskaridis/skills@verify-spec -p -y`. If the install fails, stop and inform the user.
 
 ## Input
 
