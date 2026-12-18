@@ -12,9 +12,9 @@ implementing tasks one at a time in dependency order.
 
 ## Prerequisites
 
-This workflow needs the `implement-task`, `tdd`, `verify` and `create-pr` skills in the user's project.
+This workflow needs the `verify-plan`, `implement-task`, `tdd`, `verify` and `create-pr` skills in the user's project.
 Look for each one in the project's skills directory. Install any that are missing with
-`npx skills add laskaridis/skills@<skill-name>`, and do not commit the installed files with
+`npx skills add laskaridis/skills@<skill-name> -p -y`, and do not commit the installed files with
 task changes. If an install fails, stop and inform the user.
 
 ## User input
@@ -25,7 +25,9 @@ If the plan is missing, is not valid JSON, or does not follow that schema, stop 
 
 ## Core rules
 
-- Assume that the user is AFK. Follow the core rules of `implement-task` for every task.
+- Assume that the user is AFK once implementation starts. Plan validation in step 1 is the
+  only point where the workflow waits for the user. Follow the core rules of `implement-task`
+  for every task.
 - Implement one task at a time. Finish a task completely (committed, pushed, CI green)
   before starting the next, because later tasks build on earlier ones.
 - Run each task in this session, not in a subagent. The `implement-task` workflow spawns
@@ -39,16 +41,26 @@ If the plan is missing, is not valid JSON, or does not follow that schema, stop 
 
 ### 1. Validate the plan
 
-- Read the plan, the `specification_document`, the `design_document` and every
-  `context_documents` entry. All paths are relative to the repository root.
-- Check that every referenced document exists, every dependency references a valid task
-  id, and there are no circular dependencies.
-- Check that the main checkout has no uncommitted changes, so unrelated changes do not end up
-  in the PR. If a worktree from a previous run is reused, it may hold uncommitted changes from
-  the stopped task. Keep them only if they belong to the first pending task, otherwise stop
-  and inform the user.
+Spawn one subagent to run the `verify-plan` skill on the plan. Give it:
 
-Stop and inform the user if any check fails.
+- The plan path and the repository root. All paths in the plan are relative to the root.
+- An instruction to explore the codebase as needed, itself rather than through further subagents.
+- An instruction to not edit anything.
+
+Act on the verdict:
+
+- **actionable:** continue.
+- **not actionable** or **blocked:** escalate to the user. Present the findings and blockers
+  as the subagent reported them, each with the decision or change needed to resolve it. Ask
+  the user to either fix the plan and rerun this workflow, or continue with the plan as is.
+  Wait for their answer. If they choose to continue, carry the unresolved findings into the
+  task records and the final report. A `blocked` verdict caused by a missing or invalid plan
+  cannot be continued past, so stop.
+
+Also check that the main checkout has no uncommitted changes, so unrelated changes do not end
+up in the PR. If a worktree from a previous run is reused, it may hold uncommitted changes
+from the stopped task. Keep them only if they belong to the first pending task, otherwise stop
+and inform the user.
 
 ### 2. Create the worktree and branch
 
@@ -95,6 +107,7 @@ When done, or when stopped, report:
 - The pull request link, the branch and the worktree path.
 - Each task with its final status, and for completed tasks a one-line summary of the change.
 - Decisions for review collected across tasks.
+- Plan findings from step 1 that the user chose to continue past, and how each played out.
 - Evidence that the plan's acceptance criteria are delivered, traced to tasks.
 - If the run stopped: which task, why, and what the user needs to decide or fix. A rerun
   resumes from the first pending task.
