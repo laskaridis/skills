@@ -10,7 +10,7 @@ Convert a specification file into an implementation task plan which coding agent
 
 ## Prerequisites
 
-This workflow needs the `verify-plan` skill in the user's project. Look for it in the project's skills directory. If missing, install it with `npx skills add laskaridis/skills@verify-plan`. If the install fails, stop and inform the user.
+This workflow needs the `verify-plan` skill in the user's project. Look for it in the project's skills directory. If missing, install it with `npx skills add laskaridis/skills@verify-plan -p -y`. If the install fails, stop and inform the user.
 
 ## User input
 
