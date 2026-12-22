@@ -37,10 +37,10 @@ Optionally, the user may provide additional context documents (conversation note
 2. **Clear outcome.** The purpose states who benefits, what problem goes away and what user or system visible behavior changes.
 3. **Bounded scope.** Assumptions and out of scope are explicit. No story or AC introduces scope beyond the stated purpose.
 4. **Verifiable acceptance criteria.** Every story has acceptance criteria. Each is specific, deterministic and outcome oriented. Apply the two implementers test. If two implementers could satisfy a criterion with materially different behavior, report the unresolved decision behind it.
-5. **Internally consistent and traceable.** Stories, ACs, assumptions and out of scope do not contradict each other. AC codes are unique and monotonically increasing across stories, and every cross reference resolves to the intended criterion.
+5. **Internally consistent and traceable.** Stories, ACs, assumptions and out of scope do not contradict each other. AC codes are unique and monotonically increasing across stories and cross-cutting requirements, and every cross reference resolves to the intended criterion.
 6. **Consistent with the codebase.** The spec uses the project's domain language. It names the contracts, invariants, ADR constraints and compatibility requirements it must respect, and contradicts none of them.
 7. **What, not how.** The spec describes behavior and constraints. It does not prescribe implementation without a stated reason.
-8. **Sliceable stories.** Stories are vertical, independent and small enough to split into tasks without redesigning them first. Report horizontal, coupled or oversized stories.
+8. **Sliceable stories.** Stories are vertical and can be split into tasks without redesigning them first. For each story, assume only it and the stories before it are released: nothing the user sees may be wrong or unsafe. Each story names the earlier stories it depends on. Rules that constrain several stories and deliver no behavior of their own are cross-cutting requirements, not stories. Report horizontal, unreleasable, wrongly ordered or needlessly large stories.
 
 ## Verdict and report
 

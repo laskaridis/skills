@@ -8,7 +8,7 @@ Explain in plain, non-technical language, what problem needs to be solved. Why t
 
 Follow a vertical instead of horizontal split of delivered value when drafting stories. Each story should have the following key characteristics:
 
-1. **Independent**: Prefer stories that can be implemented, tested, and released without requiring unrelated stories or coordinated changes. Avoid hidden dependencies, shared refactors, or coupling across multiple features.
+1. **Releasable in order**: If a story and the stories before it are released, nothing the user sees is wrong or unsafe. When this conflicts with **Small**, this wins: one story may take several tasks or pull requests. Avoid hidden dependencies, shared refactors, or coupling across multiple features.
 2. **Vertical**: Draft stories that deliver observable user-facing or system-visible behavior end-to-end. Avoid stories that cut through horizontal layers of infrastructure, plumbing, or layered-only work unless explicitly required.
 3. **Small**: Prefer stories with tightly bounded scope that can be implemented with minimal context and low risk of drift. Avoid broad refactors, multi-feature work, or cross-cutting architectural changes.
 4. **Testable**: Define explicit pass/fail acceptance criteria with observable outcomes and deterministic verification steps. Avoid vague quality statements, subjective expectations, or unverifiable behavior.
@@ -17,8 +17,8 @@ Examples:
 
 - GOOD - vertical story: 
   As a shopper, I want to save a product to my wishlist, so that I can easily find and buy it later.
-- BAD? - dependent:
-  As a shopper, I want to share a wishlist by email.
+- BAD - not releasable on its own:
+  As a shopper, I want to see which wishlist products are in stock, with a later story keeping that up to date. Releasing the first alone shows stale stock.
 - GOOD - independent:
   As a shopper, I want to remove a product from my wishlist, so that I can keep only the products I am still interested in.
 - BAD - horizontal story:
@@ -34,6 +34,8 @@ Examples:
 
 ### US-001: <title in 1 sentence>
 
+**Depends on:** <earlier story codes, or "None">
+
 Describe the story in concise, plain language. Use either of the following story formats which fits best to the particular situation.
 
 1. When you need to focus on who benefits: As a <user>, I want to <capability>, so that <value>
@@ -44,7 +46,7 @@ Example: As a returning customer, I want to save my payment details, so that I c
 
 Example: When my internet connection drops, I want to see a clear offline troubleshooting guide, so that I can fix the issue without contacting support.
 
-3. When writing stories for technical features: For <system/component>, we need to <capability>, so that <value>.
+3. Only for features with no user-visible behavior: For <system/component>, we need to <capability>, so that <value>.
 
 Example: For the database server, we need to upgrade to version 15.2, so that we can ensure security compliance and reduce query load times.
 
@@ -59,7 +61,13 @@ Use Gherkin/BDD for acceptance criteria. Use a concise checklist or table when a
 - **AC-001:** Given <initial condition(s)>, When <action>, Then <expected outcome>. Example: "Given the user has items in their cart, When they click "Checkout", Then they are redirected to the billing page."
 - etc.
 
-Make sure that acceptance criteria codes are monotonically increasing and unique across use cases. Example: If use csase `UC-001` includes `AC-001` then acceptance criteria for use case `UC-002` start with `AC-002`.
+Make sure that acceptance criteria codes are monotonically increasing and unique across stories and cross-cutting requirements. Example: If `US-001` ends at `AC-003`, then the criteria of `US-002` start at `AC-004`.
+
+## Cross-cutting requirements
+
+Rules that constrain several stories and deliver no behavior of their own, such as privacy, security or performance. Write them as acceptance criteria, continuing the same numbering. A story is done only when it meets every rule that applies to it. Do not turn such rules into a story. Omit this section if there are none.
+
+- **AC-00N:** Given <initial condition(s)>, When <action>, Then <expected outcome>.
 
 ## Assumptions
 
