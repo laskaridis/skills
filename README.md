@@ -34,7 +34,7 @@ npx skills add laskaridis/skills@<SKILL-NAME>
 | [`verify-plan`](skills/verify-plan/SKILL.md) | Assess whether a task plan is ready for autonomous coding agents without human steering. |
 | [`tdd`](skills/tdd/SKILL.md) | Guide a coding agent through test-driven development of a change. |
 | [`implement-task`](skills/implement-task/SKILL.md) | Implement and deliver a single coding task end to end. |
-| [`implement-plan`](skills/implement-plan/SKILL.md) | Implement every pending task of a plan, one task at a time. |
+| [`implement-plan`](skills/implement-plan/SKILL.md) | Implement every pending task of a plan, one task at a time, keeping an audit trail of each task. |
 | [`verify`](skills/verify/SKILL.md) | Independently verify an agent's output against user intent, architecture and project rules. |
 | [`create-pr`](skills/create-pr/SKILL.md) | Open a merge request with evidence and ticket references once the work is verified. |
 | [`gh-review-pr`](skills/gh-review-pr/SKILL.md) | Review a GitHub pull request read-only and post the findings as inline comments. |
