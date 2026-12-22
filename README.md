@@ -37,6 +37,7 @@ npx skills add laskaridis/skills@<SKILL-NAME>
 | [`implement-plan`](skills/implement-plan/SKILL.md) | Implement every pending task of a plan, one task at a time, keeping an audit trail of each task. |
 | [`verify`](skills/verify/SKILL.md) | Independently verify an agent's output against user intent, architecture and project rules. |
 | [`create-pr`](skills/create-pr/SKILL.md) | Open a merge request with evidence and ticket references once the work is verified. |
+| [`retro`](skills/retro/SKILL.md) | Find gaps in the development process and agent harness, based on evidence from a delivered plan. |
 | [`gh-review-pr`](skills/gh-review-pr/SKILL.md) | Review a GitHub pull request read-only and post the findings as inline comments. |
 | [`doc-gardening`](skills/doc-gardening/SKILL.md) | Check that project documentation still matches the code, fixing what can be proven. |
 
@@ -52,6 +53,7 @@ I usually use these skills when delivering non-trivial features:
 6. Use `verify` to independently verify each task.
 7. Use `doc-gardening` to verify that the project's documentation still matches the code, either ad hoc or on a schedule.
 8. Use `gh-review-pr` to get a thorough, read-only review of a pull request posted directly as inline GitHub comments.
+9. Use `retro` after a plan is delivered to find gaps in your process and harness.
 
 ## Evaluations
 
