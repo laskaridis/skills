@@ -35,7 +35,7 @@ npx skills add laskaridis/skills@<SKILL-NAME>
 | [`tdd`](skills/tdd/SKILL.md) | Guide a coding agent through test-driven development of a change. |
 | [`implement-task`](skills/implement-task/SKILL.md) | Implement and deliver a single coding task end to end. |
 | [`implement-plan`](skills/implement-plan/SKILL.md) | Implement every pending task of a plan, one task at a time, keeping an audit trail of each task. |
-| [`verify`](skills/verify/SKILL.md) | Independently verify an agent's output against user intent, architecture and project rules. |
+| [`verify-code`](skills/verify-code/SKILL.md) | Independently verify an agent's output against user intent, architecture and project rules. |
 | [`create-pr`](skills/create-pr/SKILL.md) | Open a merge request with evidence and ticket references once the work is verified. |
 | [`retro`](skills/retro/SKILL.md) | Find gaps in the development process and agent harness, based on evidence from a delivered plan. |
 | [`gh-review-pr`](skills/gh-review-pr/SKILL.md) | Review a GitHub pull request read-only and post the findings as inline comments. |
@@ -50,7 +50,7 @@ I usually use these skills when delivering non-trivial features:
 3. Use `ddd` to capture domain language following the linguistic boundaries imposed by the business model.
 4. Use `create-plan` to break the spec into a task list plan.
 5. Use `tdd` to implement each behavior in an AFK coding-loop, or `implement-task` to deliver a whole task end to end (explore, TDD, review, verify, PR), or `implement-plan` to deliver every task of a plan in one PR.
-6. Use `verify` to independently verify each task.
+6. Use `verify-code` to independently verify each task.
 7. Use `doc-gardening` to verify that the project's documentation still matches the code, either ad hoc or on a schedule.
 8. Use `gh-review-pr` to get a thorough, read-only review of a pull request posted directly as inline GitHub comments.
 9. Use `retro` after a plan is delivered to find gaps in your process and harness.
