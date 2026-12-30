@@ -26,6 +26,7 @@ cannot access, stop and inform the user.
     and neither the provided requirements nor the codebase clearly favors one.
   * No option is safe.
   * Your decision leads to a destructive or irreversible action.
+  * Critical findings remain after the last review round in step 4.
 - Keep the changes scoped to the TASK provided. Do not add unrequested behavior or 
   unrelated changes.
 - Give subagents a sparse brief. Do not replicate information that readily exists
@@ -87,7 +88,8 @@ critical problems that need fixing. Ask for:
 
 Delegate findings to the previous coding subagent to fix them. After a critical finding is
 fixed, have the same verification subagent check that fix. Repeat until no critical findings
-remain.
+remain, for at most 2 rounds. If any remain after that, stop, report the task as blocked and
+escalate to the user.
 
 ## Reporting
 
