@@ -43,7 +43,7 @@ Use the following template for the MR description. Keep the headings and their o
 
 ## Assumptions made
 
-- <List only assumptions that affect users, data, security or compatibility, explaining their source or reasoning and the consequences if wrong. Leave the rest in the task report or the audit trail.>
+- <List only assumptions and decisions that affect users, data, security or compatibility, explaining their source or reasoning and the consequences if wrong. Leave the rest in the task report or the audit trail.>
 
 <Or "None".>
 
