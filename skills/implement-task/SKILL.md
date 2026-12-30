@@ -85,8 +85,9 @@ critical problems that need fixing. Ask for:
 - Run the broadest verification command the project defines, as documented in project 
   instructions or build files.
 
-Delegate findings to the previous coding subagent to fix them. Repeat the review if the fixes
-were substantial, re-using the previous verification and coding subagents as needed.
+Delegate findings to the previous coding subagent to fix them. After a critical finding is
+fixed, have the same verification subagent check that fix. Repeat until no critical findings
+remain.
 
 ## Reporting
 
