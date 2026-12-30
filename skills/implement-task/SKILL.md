@@ -31,6 +31,8 @@ cannot access, stop and inform the user.
 - Give subagents a sparse brief. Do not replicate information that readily exists
   in the codebase. Use pointers instead, such as paths to files, commit hashes,
   etc.
+- Do not add requirements to a subagent brief. If you see a risk that the task does
+  not mention, pass it on as a question and say that it is not part of the task.
 - Treat subagent reports as claims. Check key claims before acting on them.
 - Never commit or merge pull requests into the mainline, unless explicitly asked by 
   the user.
