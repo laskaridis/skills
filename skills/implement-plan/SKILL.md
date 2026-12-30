@@ -90,7 +90,7 @@ When done, or when stopped, report:
 
 - The pull request link.
 - Each task with its final status, and for completed tasks a one-line summary of the change.
-- Decisions for review collected across tasks.
+- Assumptions made, collected across tasks.
 - Findings that the user chose to continue past, and how each played out.
 - Evidence that the plan's acceptance criteria are delivered, traced to tasks.
 - If the run stopped: which task, why, and what the user needs to decide or fix. A rerun

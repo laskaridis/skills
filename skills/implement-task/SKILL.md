@@ -19,7 +19,7 @@ cannot access, stop and inform the user.
 
 - Assume that the user is AFK. When a decision is needed, pick the option that 
   best fits the requirements or the project's architecture and proceed. Record 
-  each decision and its rationale in the PR under "Decisions for review". Stop 
+  each decision and its rationale in your report under "Assumptions made". Stop 
   only for the following reasons:
   * A gap or ambiguity is critical. It is critical when plausible interpretations
     lead to materially different externally observable behavior, data, or contracts,
